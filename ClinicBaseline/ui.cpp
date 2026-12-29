@@ -65,8 +65,10 @@
 #define TIMER_PROGRESS_ANIM  101
 
 static const int kLeftInfoBarTop = 20;
-static const int kLeftInfoBarHeight = 76;
-static const int kLeftHeaderOffset = 86;
+static const int kLeftInfoBarHeight = 96;
+static const int kInfoToHeaderGap = 10;
+static const int kLeftHeaderTop = kLeftInfoBarTop + kLeftInfoBarHeight + kInfoToHeaderGap; // "System Controls" row top
+static const int kControlsTop = kLeftHeaderTop + 44; // first control card row top
 
 static const int kControlCols = 2;
 static const int kBoxLeft = 20;
@@ -79,7 +81,7 @@ static RECT GetControlBoxRect(size_t index) {
     int col = static_cast<int>(index % kControlCols);
     int row = static_cast<int>(index / kControlCols);
     int left = kBoxLeft + col * (kBoxWidth + kBoxGap);
-    int top = 55 + kLeftHeaderOffset + row * kControlRowHeight;
+    int top = kControlsTop + row * kControlRowHeight;
     return { left, top, left + kBoxWidth, top + kBoxHeight };
 }
 
@@ -198,19 +200,24 @@ static RECT GetSystemInfoCardRect() {
 static void GetSystemInfoCellRects(RECT outRects[4]) {
     RECT rcBar = GetSystemInfoCardRect();
     const int cardPadX = 12;
-    const int cardPadY = 10;
+    const int cardPadY = 8;
     const int gridHeight = (rcBar.bottom - rcBar.top) - (cardPadY * 2);
     int innerTop = rcBar.top + ((rcBar.bottom - rcBar.top) - gridHeight) / 2;
     RECT rcInner = { rcBar.left + cardPadX, innerTop, rcBar.right - cardPadX, innerTop + gridHeight };
     int midX = rcInner.left + (rcInner.right - rcInner.left) / 2;
-    int midY = rcInner.top + (rcInner.bottom - rcInner.top) / 2;
     const int gap = 8;
+    int col1Right = midX - gap / 2;
+    int col2Left = midX + gap / 2;
+    int rowH = (rcInner.bottom - rcInner.top - gap * 2) / 3;
+    int y0 = rcInner.top;
+    int y1 = y0 + rowH + gap;
+    int y2 = y1 + rowH + gap;
 
-    // Interactive/hit-test cell areas (separated so hover boxes do not cross dividers)
-    outRects[0] = { rcInner.left,  rcInner.top,  midX - gap / 2, midY - gap / 2 }; // Host
-    outRects[1] = { midX + gap / 2, rcInner.top,  rcInner.right, midY - gap / 2 }; // IP
-    outRects[2] = { rcInner.left,  midY + gap / 2, midX - gap / 2, rcInner.bottom }; // OS
-    outRects[3] = { midX + gap / 2, midY + gap / 2, rcInner.right, rcInner.bottom }; // Version
+    // Left column: Host / OS / Version. Right column: IP spans full height.
+    outRects[0] = { rcInner.left, y0, col1Right, y0 + rowH };                    // Host
+    outRects[1] = { col2Left, rcInner.top, rcInner.right, rcInner.bottom };     // IP (full right side)
+    outRects[2] = { rcInner.left, y1, col1Right, y1 + rowH };                    // OS
+    outRects[3] = { rcInner.left, y2, col1Right, rcInner.bottom };               // Version (below OS)
 }
 
 static int HitTestSystemInfoCard(POINT pt) {
@@ -226,7 +233,7 @@ static void DrawSystemInfoTopBar(HDC hdc, int left, int right) {
     (void)left; (void)right;
     std::string host, osName, osVer;
     GetSystemIdentityInfo(host, osName, osVer);
-    std::string ip = GetLocalIPAddress();
+    std::vector<LocalIpEntry> ipEntries = GetLocalIPAddresses();
 
     RECT rcBar = GetSystemInfoCardRect();
 
@@ -247,11 +254,14 @@ static void DrawSystemInfoTopBar(HDC hdc, int left, int right) {
     HPEN hDivPen = CreatePen(PS_SOLID, 1, COLOR_BORDER);
     HGDIOBJ oldDivPen = SelectObject(hdc, hDivPen);
     int vX = (cellRects[0].right + cellRects[1].left) / 2;
-    int hY = (cellRects[0].bottom + cellRects[2].top) / 2;
     MoveToEx(hdc, vX, cellRects[0].top, NULL);
-    LineTo(hdc, vX, cellRects[2].bottom);
-    MoveToEx(hdc, cellRects[0].left, hY, NULL);
-    LineTo(hdc, cellRects[1].right, hY);
+    LineTo(hdc, vX, cellRects[3].bottom);
+    int hY1 = (cellRects[0].bottom + cellRects[2].top) / 2;
+    int hY2 = (cellRects[2].bottom + cellRects[3].top) / 2;
+    MoveToEx(hdc, cellRects[0].left, hY1, NULL);
+    LineTo(hdc, cellRects[0].right, hY1);
+    MoveToEx(hdc, cellRects[0].left, hY2, NULL);
+    LineTo(hdc, cellRects[0].right, hY2);
     SelectObject(hdc, oldDivPen);
     DeleteObject(hDivPen);
 
@@ -272,7 +282,7 @@ static void DrawSystemInfoTopBar(HDC hdc, int left, int right) {
     struct Cell { RECT rc; wchar_t icon; const char* label; std::string value; };
     Cell cells[4] = {
         { cellRects[0], L'\xE7F4', "Host:",    host.empty() ? "N/A" : host },
-        { cellRects[1], L'\xE839', "IP:",      ip.empty() ? "N/A" : ip },
+        { cellRects[1], L'\xE839', "IP:",      "" },
         { cellRects[2], L'\xE770', "OS:",      osName.empty() ? "N/A" : osName },
         { cellRects[3], L'\xE946', "Version:", osVer.empty() ? "N/A" : osVer }
     };
@@ -282,27 +292,40 @@ static void DrawSystemInfoTopBar(HDC hdc, int left, int right) {
     HFONT hOldFont = (HFONT)SelectObject(hdc, hInfoFont ? hInfoFont : g_hFontSub);
     for (int i = 0; i < 4; ++i) {
         const Cell& c = cells[i];
-
-        // Internal padding inside each interactive cell
         RECT rcContent = c.rc;
-        InflateRect(&rcContent, -10, -6);
+        InflateRect(&rcContent, -10, -4);
 
         SelectObject(hdc, g_hFontIcon);
         SetTextColor(hdc, COLOR_ACCENT_TEAL);
-        RECT rcIcon = { rcContent.left, rcContent.top, rcContent.left + 18, rcContent.bottom };
-        DrawTextW(hdc, &c.icon, 1, &rcIcon, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+        RECT rcIcon = { rcContent.left, rcContent.top, rcContent.left + 18, rcContent.top + 18 };
+        DrawTextW(hdc, &c.icon, 1, &rcIcon, DT_LEFT | DT_TOP | DT_SINGLELINE);
 
         SelectObject(hdc, hInfoFont ? hInfoFont : g_hFontSub);
         SetTextColor(hdc, COLOR_TEXT_MUTED);
-        RECT rcLabel = { rcContent.left + 20, rcContent.top, rcContent.right, rcContent.bottom };
-        DrawTextA(hdc, c.label, -1, &rcLabel, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+        RECT rcLabel = { rcContent.left + 20, rcContent.top, rcContent.right, rcContent.top + 18 };
+        DrawTextA(hdc, c.label, -1, &rcLabel, DT_LEFT | DT_TOP | DT_SINGLELINE | DT_NOPREFIX);
 
         SIZE szLabel = { 0, 0 };
         GetTextExtentPoint32A(hdc, c.label, lstrlenA(c.label), &szLabel);
 
         SetTextColor(hdc, COLOR_TEXT_WHITE);
-        RECT rcValue = { rcLabel.left + szLabel.cx + 6, rcContent.top, rcContent.right, rcContent.bottom };
-        DrawTextA(hdc, c.value.c_str(), -1, &rcValue, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+        if (i == 1) {
+            // IP cell: show multiple adapter IPs on separate lines.
+            RECT rcValue = { rcLabel.left + szLabel.cx + 6, rcContent.top, rcContent.right, rcContent.bottom };
+            if (ipEntries.empty()) {
+                DrawTextA(hdc, "N/A", -1, &rcValue, DT_LEFT | DT_TOP | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
+            } else {
+                int lineH = 16;
+                for (size_t k = 0; k < ipEntries.size() && (rcValue.top + (int)k * lineH + lineH) <= (rcValue.bottom + 2); ++k) {
+                    std::string text = ipEntries[k].ip + (ipEntries[k].isWifi ? " (Wi-Fi)" : " (Ethernet)");
+                    RECT rcLine = { rcValue.left, rcValue.top + (LONG)k * lineH, rcValue.right, rcValue.top + (LONG)(k + 1) * lineH };
+                    DrawTextA(hdc, text.c_str(), -1, &rcLine, DT_LEFT | DT_TOP | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
+                }
+            }
+        } else {
+            RECT rcValue = { rcLabel.left + szLabel.cx + 6, rcContent.top, rcContent.right, rcContent.bottom };
+            DrawTextA(hdc, c.value.c_str(), -1, &rcValue, DT_LEFT | DT_TOP | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
+        }
     }
     SelectObject(hdc, hOldFont);
     if (hInfoFont) DeleteObject(hInfoFont);
@@ -1023,7 +1046,7 @@ void LayoutMainControls(HWND hwnd) {
     }
 
     if (g_hBtnRefresh && IsWindow(g_hBtnRefresh)) {
-        MoveWindow(g_hBtnRefresh, 386, 20 + kLeftHeaderOffset, 24, 24, TRUE);
+        MoveWindow(g_hBtnRefresh, 386, kLeftHeaderTop + 8, 24, 24, TRUE);
     }
 
     LayoutSidebarControls(hwnd);
@@ -1034,7 +1057,7 @@ void ResizeToFitControls(HWND hwnd) {
 
     // 1. Calculate height needed based on security control rows
     int controlRows = (static_cast<int>(g_controls.size()) + kControlCols - 1) / kControlCols;
-    int controlsHeight = 55 + kLeftHeaderOffset + (controlRows * kControlRowHeight) + bottomPadding;
+    int controlsHeight = kControlsTop + (controlRows * kControlRowHeight) + bottomPadding;
 
     // 2. Calculate height needed based on sidebar elements
     int sidebarStartY = 20;
@@ -1109,7 +1132,7 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) 
         int hit = HitTestSystemInfoCard(pt);
         if (hit >= 0) {
             if (hit == 1) {
-                ShellExecuteA(hwnd, "open", "control.exe", "ncpa.cpl", NULL, SW_SHOW);
+                OpenNetworkIpSettings(hwnd);
             } else if (hit == 3) {
                 ShowWindowsVersionEolDialog(hwnd);
             } else {
@@ -1151,7 +1174,7 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) 
 
             // Trigger progress bar smooth animation & repaint top header
             SetTimer(hwnd, TIMER_PROGRESS_ANIM, 16, NULL);
-            RECT rcProgressRegion = { 20, 12 + kLeftHeaderOffset, 386, 48 + kLeftHeaderOffset };
+            RECT rcProgressRegion = { 20, kLeftHeaderTop, 386, kLeftHeaderTop + 36 };
             InvalidateRect(hwnd, &rcProgressRegion, FALSE);
 
             // Calculate and invalidate the full row rectangle on the main window
@@ -1183,7 +1206,7 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) 
                 KillTimer(hwnd, TIMER_PROGRESS_ANIM);
             }
 
-            RECT rcProgressRegion = { 20, 12 + kLeftHeaderOffset, 386, 48 + kLeftHeaderOffset };
+            RECT rcProgressRegion = { 20, kLeftHeaderTop, 386, kLeftHeaderTop + 36 };
             InvalidateRect(hwnd, &rcProgressRegion, FALSE);
         }
         return 0;
@@ -1196,6 +1219,7 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) 
     case WM_SIZE:
         if (wParam != SIZE_MINIMIZED) {
             LayoutMainControls(hwnd);
+            InvalidateRect(hwnd, NULL, FALSE);
         }
         return 0;
     case WM_CREATE: {
@@ -1284,7 +1308,7 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) 
         SIZE titleSize = {};
         GetTextExtentPoint32A(hdc, titleText, static_cast<int>(strlen(titleText)), &titleSize);
 
-        const int trackTop = 23 + kLeftHeaderOffset;
+        const int trackTop = kLeftHeaderTop + 11;
         const int headerTextTop = trackTop - 4;
         const int headerTextBottom = trackTop + 20;
 

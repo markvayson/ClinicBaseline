@@ -6,7 +6,7 @@ extern std::string g_appVersion;
 
 // 1. Define your version numbers here
 #define CLINICBASELINE_VERSION_MAJOR 6
-#define CLINICBASELINE_VERSION_MINOR 5
+#define CLINICBASELINE_VERSION_MINOR 6
 
 // 2. Helper macros to convert the numeric values into a string
 #define STRINGIZE_NX(A) #A

@@ -49,44 +49,73 @@ static HWND g_hBtnAppSettings = NULL;
 static HWND g_hBtnRestart = NULL;
 
 // Helper function to get local IP address
-std::string GetLocalIPAddress() {
+static std::string WideToUtf8Local(const std::wstring& ws) {
+    if (ws.empty()) return std::string();
+    int len = WideCharToMultiByte(CP_UTF8, 0, ws.c_str(), -1, NULL, 0, NULL, NULL);
+    if (len <= 0) return std::string();
+    std::string out(len - 1, '\0');
+    WideCharToMultiByte(CP_UTF8, 0, ws.c_str(), -1, &out[0], len, NULL, NULL);
+    return out;
+}
+
+std::vector<LocalIpEntry> GetLocalIPAddresses() {
+    std::vector<LocalIpEntry> result;
     ULONG flags = GAA_FLAG_INCLUDE_PREFIX;
     ULONG outBufLen = 15000;
     PIP_ADAPTER_ADDRESSES pAddresses = (IP_ADAPTER_ADDRESSES*)malloc(outBufLen);
-
-    if (pAddresses == NULL) return "N/A";
+    if (pAddresses == NULL) return result;
 
     DWORD dwRetVal = GetAdaptersAddresses(AF_INET, flags, NULL, pAddresses, &outBufLen);
     if (dwRetVal == ERROR_BUFFER_OVERFLOW) {
         free(pAddresses);
         pAddresses = (IP_ADAPTER_ADDRESSES*)malloc(outBufLen);
+        if (!pAddresses) return result;
         dwRetVal = GetAdaptersAddresses(AF_INET, flags, NULL, pAddresses, &outBufLen);
     }
 
-    std::string ipStr = "N/A";
-
     if (dwRetVal == NO_ERROR && pAddresses != NULL) {
-        for (PIP_ADAPTER_ADDRESSES pCurrAddresses = pAddresses; pCurrAddresses != NULL; pCurrAddresses = pCurrAddresses->Next) {
-            // Skip loopback and down interfaces
-            if (pCurrAddresses->IfType == IF_TYPE_SOFTWARE_LOOPBACK || pCurrAddresses->OperStatus != IfOperStatusUp)
+        for (PIP_ADAPTER_ADDRESSES pCurr = pAddresses; pCurr != NULL; pCurr = pCurr->Next) {
+            if (pCurr->IfType == IF_TYPE_SOFTWARE_LOOPBACK || pCurr->OperStatus != IfOperStatusUp)
                 continue;
-
-            // FIXED: Using PIP_ADAPTER_UNICAST_ADDRESS instead of PIP_ADAPTER_UNICODE_ADDRESS
-            for (PIP_ADAPTER_UNICAST_ADDRESS pUnicast = pCurrAddresses->FirstUnicastAddress; pUnicast != NULL; pUnicast = pUnicast->Next) {
+            for (PIP_ADAPTER_UNICAST_ADDRESS pUnicast = pCurr->FirstUnicastAddress; pUnicast != NULL; pUnicast = pUnicast->Next) {
                 if (pUnicast->Address.lpSockaddr != NULL && pUnicast->Address.lpSockaddr->sa_family == AF_INET) {
                     sockaddr_in* sa_in = (sockaddr_in*)pUnicast->Address.lpSockaddr;
                     char ipBuffer[INET_ADDRSTRLEN] = { 0 };
                     inet_ntop(AF_INET, &(sa_in->sin_addr), ipBuffer, sizeof(ipBuffer));
-                    ipStr = ipBuffer;
-                    break;
+
+                    LocalIpEntry entry;
+                    entry.ip = ipBuffer;
+                    entry.isWifi = (pCurr->IfType == IF_TYPE_IEEE80211);
+                    entry.adapterName = pCurr->FriendlyName ? WideToUtf8Local(pCurr->FriendlyName) : (entry.isWifi ? "Wi-Fi" : "Ethernet");
+                    result.push_back(entry);
                 }
             }
-            if (ipStr != "N/A") break;
         }
     }
 
     if (pAddresses) free(pAddresses);
-    return ipStr;
+    return result;
+}
+
+// Helper function to get local IP address
+std::string GetLocalIPAddress() {
+    auto ips = GetLocalIPAddresses();
+    if (ips.empty()) return "N/A";
+    return ips.front().ip;
+}
+
+void OpenNetworkIpSettings(HWND hwnd) {
+    auto ips = GetLocalIPAddresses();
+    const char* target = "ms-settings:network-status";
+    bool picked = false;
+    for (const auto& e : ips) {
+        if (e.isWifi) { target = "ms-settings:network-wifi"; picked = true; break; }
+        if (!picked) { target = "ms-settings:network-ethernet"; picked = true; }
+    }
+    HINSTANCE hr = ShellExecuteA(hwnd, "open", target, NULL, NULL, SW_SHOW);
+    if ((INT_PTR)hr <= 32) {
+        ShellExecuteA(hwnd, "open", "ms-settings:network-status", NULL, NULL, SW_SHOW);
+    }
 }
 
 
@@ -98,7 +127,7 @@ bool HandleSidebarCommand(HWND hwnd, int wmId) {
         return true;
 
     case ID_SIDEBAR_IPINFO:
-        ShellExecuteA(hwnd, "open", "control.exe", "ncpa.cpl", NULL, SW_SHOW);
+        OpenNetworkIpSettings(hwnd);
         return true;
 
     case IDM_SEARCHPASS:
@@ -221,14 +250,19 @@ void CreateSidebarControls(HWND hwndParent) {
 }
 
 void LayoutSidebarControls(HWND hwndParent) {
-    int sidebarX = 445;
-    int btnWidth = 160;
+    RECT rcClient;
+    GetClientRect(hwndParent, &rcClient);
+
+    const int panelLeft = 425;
+    const int panelRight = rcClient.right - 10;
+    int sidebarX = panelLeft + 20;
+    int btnWidth = panelRight - sidebarX - 20;
+    if (btnWidth < 120) btnWidth = 120;
+    if (btnWidth > 180) btnWidth = 180;
+
     int btnHeight = 42;
     int sidebarStartY = 20;
     int spacing = 12;
-
-    RECT rcClient;
-    GetClientRect(hwndParent, &rcClient);
 
     if (g_hBtnSecureAll) MoveWindow(g_hBtnSecureAll, sidebarX, sidebarStartY, btnWidth, btnHeight, TRUE);
     if (g_hBtnInventory) MoveWindow(g_hBtnInventory, sidebarX, sidebarStartY + (btnHeight + spacing), btnWidth, btnHeight, TRUE);
