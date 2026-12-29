@@ -24,7 +24,7 @@
     <ClInclude Include="Resource.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="CSCsecure.h">
+    <ClInclude Include="ClinicBaseline.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inventory.h">
@@ -110,7 +110,7 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="CSCsecure.cpp">
+    <ClCompile Include="ClinicBaseline.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Inventory.cpp">
@@ -187,17 +187,16 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ResourceCompile Include="CSCsecure.rc">
+    <ResourceCompile Include="ClinicBaseline.rc">
       <Filter>Resource Files</Filter>
     </ResourceCompile>
   </ItemGroup>
   <ItemGroup>
-    <Image Include="D:\IT\Comtech Logo.ico">
+    <Image Include="..\assets\ClinicBaseLine.ico">
       <Filter>Resource Files</Filter>
     </Image>
   </ItemGroup>
   <ItemGroup>
-    <None Include="D:\IT\IISCryptoCli.exe" />
     <None Include="CustomHardening.ictpl">
       <Filter>Resource Files</Filter>
     </None>

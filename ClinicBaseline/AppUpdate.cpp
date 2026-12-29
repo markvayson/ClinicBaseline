@@ -1,4 +1,4 @@
-#ifndef WIN32_LEAN_AND_MEAN
+﻿#ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
 
@@ -45,9 +45,9 @@ static void (*g_showAppSettingsDialogFn)(HWND) = nullptr;
 
 namespace {
 
-constexpr const char* kUpdateJsonUrl = "https://comtech.ae/tools/data/tools_data.json";
-constexpr const char* kRepoKey = "markvayson/CST";
-constexpr const char* kDownloadBaseUrl = "https://comtech.ae/tools/";
+constexpr const char* kUpdateJsonUrl = "https://raw.githubusercontent.com/markvayson/ClinicBaseline/main/update.json";
+constexpr const char* kRepoKey = "markvayson/ClinicBaseline";
+constexpr const char* kDownloadBaseUrl = "https://github.com/markvayson/ClinicBaseline/releases/download/";
 constexpr ULONGLONG kCheckIntervalSeconds = 24ULL * 60ULL * 60ULL;
 
 static AppUpdateInfo g_lastUpdateInfo;
@@ -120,7 +120,7 @@ std::string GetLocalAppDataDir() {
 std::string GetStateDir() {
     std::string base = GetLocalAppDataDir();
     if (base.empty()) return "";
-    return base + "\\CSCsecure";
+    return base + "\\ClinicBaseline";
 }
 
 std::string GetStatePath() {
@@ -315,7 +315,7 @@ std::string NormalizeVersionTag(std::string v) {
 bool HttpGetText(const std::string& url, std::string& out, std::string& err, DWORD timeoutMs = 4000) {
     out.clear();
     err.clear();
-    HINTERNET hInternet = InternetOpenA("CSCsecure-Updater/1.0", INTERNET_OPEN_TYPE_PRECONFIG, NULL, NULL, 0);
+    HINTERNET hInternet = InternetOpenA("ClinicBaseline-Updater/1.0", INTERNET_OPEN_TYPE_PRECONFIG, NULL, NULL, 0);
     if (!hInternet) { err = "InternetOpen failed."; return false; }
 
     InternetSetOptionA(hInternet, INTERNET_OPTION_CONNECT_TIMEOUT, &timeoutMs, sizeof(timeoutMs));
@@ -324,7 +324,7 @@ bool HttpGetText(const std::string& url, std::string& out, std::string& err, DWO
 
     const char* accept[] = { "application/json", "text/*", "*/*", NULL };
     HINTERNET hUrl = InternetOpenUrlA(hInternet, url.c_str(),
-        "Accept: application/json\r\nUser-Agent: CSCsecure-Updater/1.0\r\n",
+        "Accept: application/json\r\nUser-Agent: ClinicBaseline-Updater/1.0\r\n",
         -1L,
         INTERNET_FLAG_RELOAD | INTERNET_FLAG_NO_CACHE_WRITE | INTERNET_FLAG_SECURE | INTERNET_FLAG_IGNORE_REDIRECT_TO_HTTP,
         0);
@@ -365,7 +365,7 @@ std::string ResolveDownloadUrl(std::string url) {
     url = Trim(url);
     if (url.empty()) return url;
     if (url.find("http://") == 0 || url.find("https://") == 0) return url;
-    if (!url.empty() && url[0] == '/') return "https://comtech.ae" + url;
+    if (!url.empty() && url[0] == '/') return std::string(kDownloadBaseUrl) + (url.c_str() + 1);
     return std::string(kDownloadBaseUrl) + url;
 }
 
@@ -592,7 +592,7 @@ std::string GetExePath() {
 std::string GetFileNameFromUrl(const std::string& url) {
     size_t p = url.find_last_of("/\\");
     std::string name = (p == std::string::npos) ? url : url.substr(p + 1);
-    if (name.empty()) name = "CSCsecure-update.exe";
+    if (name.empty()) name = "ClinicBaseline-update.exe";
     for (char& c : name) {
         if (c == '<' || c == '>' || c == ':' || c == '"' || c == '|' || c == '?' || c == '*') c = '_';
     }
@@ -612,17 +612,15 @@ bool LaunchUpdaterScript(const std::string& downloadedExe, const std::string& ta
     err.clear();
     char tempPath[MAX_PATH] = {};
     GetTempPathA(MAX_PATH, tempPath);
-    std::string scriptPath = std::string(tempPath) + "CSCsecure_update.cmd";
+    std::string scriptPath = std::string(tempPath) + "ClinicBaseline_update.cmd";
     DWORD pid = GetCurrentProcessId();
 
-    std::string backup = targetExe + ".bak";
     std::ostringstream ss;
     ss << "@echo off\r\n";
     ss << "setlocal\r\n";
     ss << "set \"PID=" << pid << "\"\r\n";
     ss << "set \"SRC=" << downloadedExe << "\"\r\n";
     ss << "set \"DST=" << targetExe << "\"\r\n";
-    ss << "set \"BAK=" << backup << "\"\r\n";
     ss << ":waitpid\r\n";
     ss << "tasklist /FI \"PID eq %PID%\" | find \"%PID%\" >nul\r\n";
     ss << "if not errorlevel 1 (\r\n";
@@ -630,8 +628,7 @@ bool LaunchUpdaterScript(const std::string& downloadedExe, const std::string& ta
     ss << "  goto waitpid\r\n";
     ss << ")\r\n";
     ss << ":copyloop\r\n";
-    ss << "if exist \"%BAK%\" del /F /Q \"%BAK%\" >nul 2>nul\r\n";
-    ss << "if exist \"%DST%\" move /Y \"%DST%\" \"%BAK%\" >nul 2>nul\r\n";
+    ss << "if exist \"%DST%\" del /F /Q \"%DST%\" >nul 2>nul\r\n";
     ss << "copy /Y \"%SRC%\" \"%DST%\" >nul 2>nul\r\n";
     ss << "if errorlevel 1 (\r\n";
     ss << "  timeout /t 1 /nobreak >nul\r\n";
@@ -771,7 +768,7 @@ bool ShowUpdateDialog(HWND hParent, const AppUpdateInfo& info) {
     WNDCLASSA wc = {};
     wc.lpfnWndProc = UpdateDialogProc;
     wc.hInstance = GetModuleHandleA(NULL);
-    wc.lpszClassName = "CSCsecureUpdateDialog";
+    wc.lpszClassName = "ClinicBaselineUpdateDialog";
     wc.hbrBackground = g_hBrushBg;
     wc.hCursor = LoadCursor(NULL, IDC_ARROW);
     RegisterClassA(&wc);
@@ -782,7 +779,7 @@ bool ShowUpdateDialog(HWND hParent, const AppUpdateInfo& info) {
     int x = rcParent.left + ((rcParent.right - rcParent.left) - w) / 2;
     int y = rcParent.top + ((rcParent.bottom - rcParent.top) - h) / 2;
 
-    HWND hwnd = CreateWindowExA(WS_EX_DLGMODALFRAME | WS_EX_TOPMOST, wc.lpszClassName, "CSCsecure Update",
+    HWND hwnd = CreateWindowExA(WS_EX_DLGMODALFRAME | WS_EX_TOPMOST, wc.lpszClassName, "ClinicBaseline Update",
         WS_POPUP | WS_CAPTION | WS_SYSMENU, x, y, w, h, hParent, NULL, wc.hInstance, &st);
     if (!hwnd) return false;
 
@@ -838,7 +835,7 @@ void PerformUpdateNow(HWND hwnd, const AppUpdateInfo& info) {
         return;
     }
 
-    std::string confirmMsg = "Downloaded: " + dest + "\r\n\r\nThe app will close, replace the server EXE, and restart. Make sure other users have closed CSCsecure. Continue?";
+    std::string confirmMsg = "Downloaded: " + dest + "\r\n\r\nThe app will close, replace the application EXE, and restart. Make sure other users have closed ClinicBaseline. Continue?";
     if (!ShowDarkConfirmDialog(hwnd, "Install Update", confirmMsg.c_str())) {
         std::string msg = "Update downloaded to:\r\n" + dest;
         ShowDarkNoticeDialog(hwnd, "Update Downloaded", msg.c_str());
@@ -1099,14 +1096,14 @@ static LRESULT CALLBACK AppSettingsDialogProc(HWND hwnd, UINT msg, WPARAM wParam
         st->hNotesFont = CreateFontA(16, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, ANSI_CHARSET,
             OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, "Segoe UI");
         st->hAppIcon = (HICON)LoadImageA(GetModuleHandleA(NULL), MAKEINTRESOURCEA(IDI_ICON1), IMAGE_ICON, 48, 48, LR_DEFAULTCOLOR);
-        if (!st->hAppIcon) st->hAppIcon = (HICON)LoadImageA(GetModuleHandleA(NULL), MAKEINTRESOURCEA(IDI_COMTECHTOOLS), IMAGE_ICON, 48, 48, LR_DEFAULTCOLOR);
+        if (!st->hAppIcon) st->hAppIcon = (HICON)LoadImageA(GetModuleHandleA(NULL), MAKEINTRESOURCEA(IDI_CLINICBASELINE), IMAGE_ICON, 48, 48, LR_DEFAULTCOLOR);
 
         const int pad = 20;
         const int contentW = 508;
         const int textX = pad + 60;
         int y = 18;
 
-        CreateWindowA("STATIC", "CSCsecure", WS_VISIBLE | WS_CHILD,
+        CreateWindowA("STATIC", "ClinicBaseline", WS_VISIBLE | WS_CHILD,
             textX, y, contentW - 60, 30, hwnd, (HMENU)30, NULL, NULL);
         y += 34;
         std::string verValue = g_appVersion.empty() ? std::string("Unknown") : ("v" + g_appVersion);
@@ -1331,7 +1328,7 @@ static void ShowAppSettingsDialogInternal(HWND hParent) {
     WNDCLASSA wc = {};
     wc.lpfnWndProc = AppSettingsDialogProc;
     wc.hInstance = GetModuleHandleA(NULL);
-    wc.lpszClassName = "CSCsecureAppSettingsDialog";
+    wc.lpszClassName = "ClinicBaselineAppSettingsDialog";
     wc.hbrBackground = g_hBrushBg;
     wc.hCursor = LoadCursor(NULL, IDC_ARROW);
     RegisterClassA(&wc);
@@ -1426,7 +1423,7 @@ LRESULT HandleAppUpdateMessage(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam
 
     if (!local.updateAvailable) {
         if (manual) {
-            std::string m = "CSCsecure is up to date.\r\nCurrent version: " + local.currentVersion;
+            std::string m = "ClinicBaseline is up to date.\r\nCurrent version: " + local.currentVersion;
             ShowDarkNoticeDialog(hwnd, "No Updates", m.c_str());
         }
         return 0;
@@ -1438,3 +1435,4 @@ LRESULT HandleAppUpdateMessage(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam
     }
     return 0;
 }
+

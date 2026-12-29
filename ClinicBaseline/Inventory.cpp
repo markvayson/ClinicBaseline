@@ -1,4 +1,4 @@
-#define WIN32_LEAN_AND_MEAN
+﻿#define WIN32_LEAN_AND_MEAN
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #include <iphlpapi.h>
@@ -520,8 +520,8 @@ static int CollectSoftwareInventory(const std::string& hostname, const std::stri
     CreateDir(softwareFolder);
 
     std::string targetCsv = softwareFolder + "\\" + hostname + ".csv";
-    std::string masterCsv = inventoryFolder + "\\Master_Software_Inventory.csv";
-    std::string masterBkpCsv = softwareFolder + "\\Master_Software_Inventory_bkp.csv";
+    std::string masterCsv = inventoryFolder + "\\ClinicBaseline_Software_Inventory.csv";
+    std::string masterBkpCsv = softwareFolder + "\\ClinicBaseline_Software_Inventory_bkp.csv";
 
     std::ofstream fileTarget(targetCsv);
     if (fileTarget.is_open()) {
@@ -643,8 +643,8 @@ static bool CollectAssetInventory(const std::string& hostname, const std::string
     }
 
     std::string assetCsv = assetFolder + "\\" + hostname + "_Asset.csv";
-    std::string masterAssetCsv = inventoryFolder + "\\Master_Asset_Inventory.csv";
-    std::string masterAssetBkpCsv = assetFolder + "\\Master_Asset_Inventory_bkp.csv";
+    std::string masterAssetCsv = inventoryFolder + "\\ClinicBaseline_Asset_Inventory.csv";
+    std::string masterAssetBkpCsv = assetFolder + "\\ClinicBaseline_Asset_Inventory_bkp.csv";
 
     std::string assetUpdatedDate = GetTodayDate();
 
@@ -762,7 +762,7 @@ void SaveOrUpdateControlCSV() {
     std::string inventoryFolder = scriptDir + "\\Inventory Folder";
     CreateDirectoryA(inventoryFolder.c_str(), NULL);
 
-    std::string csvPath = inventoryFolder + "\\Master_Control_Inventory.csv";
+    std::string csvPath = inventoryFolder + "\\ClinicBaseline_Control_Inventory.csv";
     std::string pcName = GetHostComputerName();
     std::string timestamp = GetCurrentTimestamp();
 
@@ -777,7 +777,7 @@ void SaveOrUpdateControlCSV() {
     std::string newRow = "\"" + pcName + "\",\"" + timestamp + "\"";
     for (const auto& ctrl : g_controls) {
         // State 2 = Secured (Check mark icon), otherwise Warning (Cross mark icon)
-        std::string statusIcon = (ctrl.state == 2) ? "✔️" : "❌";
+        std::string statusIcon = (ctrl.state == 2) ? "âœ”ï¸" : "âŒ";
         newRow += ",\"" + statusIcon + "\"";
     }
     newRow += "\n";

@@ -1,4 +1,4 @@
-#define WIN32_LEAN_AND_MEAN
+﻿#define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <commctrl.h>
 #include "ui.h"
@@ -11,7 +11,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
     WNDCLASSA wc = { 0 };
     wc.lpfnWndProc = WindowProc;
     wc.hInstance = hInstance;
-    wc.lpszClassName = "CSCsecureMainClass";
+    wc.lpszClassName = "ClinicBaselineMainClass";
     wc.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
     wc.hCursor = LoadCursor(NULL, IDC_ARROW);
     wc.hIcon = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_ICON1));
@@ -21,11 +21,11 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
     LoadVersionInfoFromResource();
 
     std::string windowTitle = g_appProductName + " v" + g_appVersion;
-    if (g_appProductName.empty()) windowTitle += "CSCsecure";
+    if (g_appProductName.empty()) windowTitle += "ClinicBaseline";
 
     HWND hwnd = CreateWindowExA(
         0,
-        "CSCsecureMainClass", windowTitle.c_str(),
+        "ClinicBaselineMainClass", windowTitle.c_str(),
         WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX,
         CW_USEDEFAULT, CW_USEDEFAULT, 706, 600,
         NULL, NULL, hInstance, NULL

@@ -1,4 +1,4 @@
-#include "office2024.h"
+﻿#include "office2024.h"
 #include "ConfirmDialog.h"
 
 #include <shellapi.h>
@@ -380,7 +380,7 @@ set UninstallConfig=%TempPath%\Uninstall-All.xml
     uninstallScript += R"BAT(
 if not exist "%TempPath%" mkdir "%TempPath%"
 
-REM Get the Office Deployment Tool (prefer local copy next to CSCsecure.exe)
+REM Get the Office Deployment Tool (prefer local copy next to ClinicBaseline.exe)
 if defined LocalOfficeToolPath (
     if exist "%LocalOfficeToolPath%" (
         echo Using local Office Deployment Tool...
@@ -458,7 +458,7 @@ exit /b 0
 
 bool RunOffice2024InstallAction(HWND hwndParent) {
     // Embedded Office 2024 installation batch script.
-    // Prefer a local Office Deployment Tool next to CSCsecure.exe (useful on shared/server folders).
+    // Prefer a local Office Deployment Tool next to ClinicBaseline.exe (useful on shared/server folders).
     const std::wstring localOdtPath = FindLocalOfficeDeploymentTool();
     const std::string localOdtUtf8 = WideToUtf8(localOdtPath);
 
@@ -482,7 +482,7 @@ set Config64Bit=%TempPath%\Configuration-64bit.xml
 REM Ensure the temp folder exists
 if not exist "%TempPath%" mkdir "%TempPath%"
 
-REM Get the Office Deployment Tool (prefer local copy next to CSCsecure.exe)
+REM Get the Office Deployment Tool (prefer local copy next to ClinicBaseline.exe)
 if defined LocalOfficeToolPath (
     if exist "%LocalOfficeToolPath%" (
         echo Using local Office Deployment Tool...

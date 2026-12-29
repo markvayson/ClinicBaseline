@@ -1,4 +1,4 @@
-#include "ConfirmDialog.h"
+﻿#include "ConfirmDialog.h"
 #include "Theme.h" // Ensure this has g_hBrushBg, COLOR_TEXT_WHITE, etc.
 #include <dwmapi.h>
 
@@ -473,7 +473,7 @@ void ShowDarkMessageDialog(HWND hParent, const char* title, const char* msg) {
 }
 
 void ShowDarkMessageDialog(HWND hParent, const char* msg) {
-    ShowDarkMessageDialog(hParent, "CSCsecure", msg); 
+    ShowDarkMessageDialog(hParent, "ClinicBaseline", msg); 
 }
 
 

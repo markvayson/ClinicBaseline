@@ -1,26 +1,24 @@
-# CSCsecure
+﻿# ClinicBaseline
 
-CSCsecure is a Windows desktop system hardening and maintenance utility built by Mark Christian Vayson. It gives IT admins and technicians a simple dashboard to audit common security settings, and apply fixes.
+ClinicBaseline is a vendor-neutral, standalone Win32 C++ workstation compliance and hardening utility built by Mark Christian Vayson. It helps IT teams and clinic technicians verify baseline security posture and apply common hardening controls on ADHICS v2-aligned Windows domain workstations before audit.
+
+> **Scope:** ClinicBaseline is intended for **client workstations/endpoints** (Windows 10/11 domain-joined PCs used by staff). It is **not** a server hardening tool.
 
 ## Highlights
 
-- **Security controls dashboard** - Audit and secure key Windows and application settings with one click.
-- **Secure Controls** - Apply multiple selected hardening actions in one pass.
-- **Built-in maintenance tools** - Collect inventories, scan large files, manage event logs, install Office 2024, and more.
-- **Auto update checks** - Checks for updates once a day and lets you install updates from inside the app.
+- **Workstation compliance dashboard** - Audit common Windows and application security settings from one place.
+- **Secure Controls** - Apply selected hardening actions in one pass.
+- **Built-in baseline tools** - Collect inventories, scan large files, manage event logs, install Office 2024, and review credentials/printers/shares.
+- **Update checks** - Checks for updates and can install updates from inside the app (when configured).
 - **Native Win32 app** - Lightweight C++ Windows application with a dark, custom UI.
 
-## Install
+## Download
 
-Download and install CSCsecure using PowerShell:
-
-```powershell
-irm comtech.ae/secure | iex
-```
+Download the latest `ClinicBaseline.exe` from the [GitHub Releases](https://github.com/markvayson/ClinicBaseline/releases) page.
 
 ## Security Controls
 
-CSCsecure monitors and manages these controls:
+ClinicBaseline monitors and manages these workstation controls:
 
 | Control | What it does |
 |---|---|
@@ -53,17 +51,18 @@ The sidebar includes quick-access tools:
 
 ## Updates
 
-CSCsecure includes an in-app updater:
+ClinicBaseline includes an in-app updater:
 
 - Automatically checks for updates once every 24 hours.
 - Manual check via **App Settings > Check for Updates**.
 - Shows current version, latest version, release date, and cumulative release notes.
-- Downloads the update, replaces the app EXE through a helper script, and restarts CSCsecure.
+- Downloads the update, replaces the app EXE through a helper script, and restarts ClinicBaseline.
 
+Update metadata is read from the configured `markvayson/ClinicBaseline` update source (see `ClinicBaseline/AppUpdate.cpp`).
 
 ## Requirements
 
-- **OS:** Windows 10/11 (x64 recommended)
+- **OS:** Windows 10/11 workstation (x64 recommended)
 - **Privileges:** Administrator rights are recommended for security hardening actions
 - **Build tools:** Visual Studio 2022+ with MSBuild and C++ Desktop Development workload
 
@@ -74,34 +73,34 @@ CSCsecure includes an in-app updater:
 Build the solution from the repository root:
 
 ```powershell
-msbuild CSCsecure.slnx /p:Configuration=Release /p:Platform=x64
+msbuild ClinicBaseline.slnx /p:Configuration=Release /p:Platform=x64
 ```
 
 Debug build:
 
 ```powershell
-msbuild CSCSecure/CSCSecure.vcxproj /p:Configuration=Debug /p:Platform=x64 /m /nologo /v:minimal
+msbuild ClinicBaseline/ClinicBaseline.vcxproj /p:Configuration=Debug /p:Platform=x64 /m /nologo /v:minimal
 ```
 
 The Release workflow produces:
 
 ```text
-x64/Release/CSCsecure.exe
+x64/Release/ClinicBaseline.exe
 ```
 
 ## Release
 
-Releases are published on GitHub. Pushing a `v*` tag triggers the GitHub Actions workflow in `.github/workflows/release.yml`, which builds the Release x64 binary and uploads `CSCsecure.exe` to the GitHub release.
+Releases are published on GitHub. Pushing a `v*` tag triggers the GitHub Actions workflow in `.github/workflows/release.yml`, which builds the Release x64 binary and uploads `ClinicBaseline.exe` to the GitHub release.
 
 For the internal release checklist, see [AGENTS.md](AGENTS.md).
 
 ## Project Structure
 
 ```text
-CST/
+ClinicBaseline/
 ├── .github/workflows/        # CI/release workflow
-├── CSCSecure/                # Main Win32 C++ source
-│   ├── CSCsecure.cpp         # App entry point
+├── ClinicBaseline/           # Main Win32 C++ source
+│   ├── ClinicBaseline.cpp    # App entry point
 │   ├── ui.cpp                # Main UI and security control wiring
 │   ├── Sidebar.cpp           # Sidebar tools/actions
 │   ├── AppUpdate.cpp         # Auto/manual update logic
@@ -109,15 +108,17 @@ CST/
 │   ├── LargeFileScanner.cpp  # Large file scanner
 │   ├── EventLogManager.cpp   # Event log management
 │   └── ...                   # Feature modules
-├── CSCsecure.slnx            # Visual Studio solution
+├── assets/                   # Application assets (icon)
+├── ClinicBaseline.slnx       # Visual Studio solution
 └── AGENTS.md                 # Release checklist / agent notes
 ```
 
 ## Notes
 
-- CSCsecure makes system-level changes. Review each action before applying it in production environments.
+- ClinicBaseline makes system-level changes. Review each action before applying it in production environments.
 - Some features depend on Windows components, policies, or third-party tools being available on the target machine.
 - Office 2024 installation uses the Microsoft Office Deployment Tool workflow.
+- This tool supports workstation baseline verification/hardening workflows; it does not replace a full ADHICS audit or server-side compliance program.
 
 ## License
 

@@ -1,4 +1,4 @@
-// Microsoft Visual C++ generated resource script.
+﻿// Microsoft Visual C++ generated resource script.
 //
 #include "Resource.h"
 #include "version.h"
@@ -31,11 +31,11 @@ LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
 
 // Icon with lowest ID value placed first to ensure application icon
 // remains consistent on all systems.
-IDI_COMTECHTOOLS        ICON                    "Comtech Logo.ico"
+IDI_CLINICBASELINE      ICON                    "..\\assets\\ClinicBaseLine.ico"
 
-IDI_SMALL               ICON                    "Comtech Logo.ico"
+IDI_SMALL               ICON                    "..\\assets\\ClinicBaseLine.ico"
 
-IDI_ICON1               ICON                    "Comtech Logo.ico"
+IDI_ICON1               ICON                    "..\\assets\\ClinicBaseLine.ico"
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -43,7 +43,7 @@ IDI_ICON1               ICON                    "Comtech Logo.ico"
 // Menu
 //
 
-IDC_COMTECHTOOLS MENU
+IDC_CLINICBASELINE MENU
 BEGIN
     POPUP "&File"
     BEGIN
@@ -61,7 +61,7 @@ END
 // Accelerator
 //
 
-IDC_COMTECHTOOLS ACCELERATORS
+IDC_CLINICBASELINE ACCELERATORS
 BEGIN
     "?",            IDM_ABOUT,              ASCII,  ALT
     "/",            IDM_ABOUT,              ASCII,  ALT
@@ -75,12 +75,12 @@ END
 
 IDD_ABOUTBOX DIALOGEX 0, 0, 170, 62
 STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
-CAPTION "About CSCSecure"
+CAPTION "About ClinicBaseline"
 FONT 8, "MS Shell Dlg", 0, 0, 0x1
 BEGIN
-    ICON            IDI_COMTECHTOOLS,IDC_STATIC,14,14,21,20
-    LTEXT           "CSCSecure, Version 1.0",IDC_STATIC,42,14,114,8,SS_NOPREFIX
-    LTEXT           "Copyright (c) 2026",IDC_STATIC,42,26,114,8
+    ICON            IDI_CLINICBASELINE,IDC_STATIC,14,14,21,20
+    LTEXT           "ClinicBaseline",IDC_STATIC,42,14,114,8,SS_NOPREFIX
+    LTEXT           "Copyright (c) 2026 Mark Christian Vayson",IDC_STATIC,42,26,114,8
     DEFPUSHBUTTON   "OK",IDOK,113,41,50,14,WS_GROUP
 END
 
@@ -150,8 +150,8 @@ IDR_CUSTOMTEMPLATE RCDATA "CustomHardening.ictpl"
 
 STRINGTABLE
 BEGIN
-    IDS_APP_TITLE           "CSCsecure"
-    IDC_COMTECHTOOLS        "CSCSECURE"
+    IDS_APP_TITLE           "ClinicBaseline"
+    IDC_CLINICBASELINE      "CLINICBASELINE"
 END
 
 #endif    // English (United States) resources
@@ -176,8 +176,8 @@ END
 
 VS_VERSION_INFO VERSIONINFO
 // Use the raw numeric macros for FILEVERSION and PRODUCTVERSION
-FILEVERSION CSC_VERSION_MAJOR, CSC_VERSION_MINOR, 0, 0
-PRODUCTVERSION CSC_VERSION_MAJOR, CSC_VERSION_MINOR, 0, 0
+FILEVERSION CLINICBASELINE_VERSION_MAJOR, CLINICBASELINE_VERSION_MINOR, 0, 0
+PRODUCTVERSION CLINICBASELINE_VERSION_MAJOR, CLINICBASELINE_VERSION_MINOR, 0, 0
 FILEFLAGSMASK 0x3fL
 #ifdef _DEBUG
 FILEFLAGS 0x1L
@@ -192,19 +192,19 @@ BLOCK "StringFileInfo"
 BEGIN
 BLOCK "040904b0"
 BEGIN
-VALUE "CompanyName", "Comtech Systems Computer"
-VALUE "FileDescription", "CSCsecure System Hardening Utility"
+VALUE "CompanyName", "Mark Christian Vayson"
+VALUE "FileDescription", "ClinicBaseline - ADHICS v2 Workstation Compliance Utility"
 
 // Use the stringified macro for the VALUE fields
-VALUE "FileVersion", CSC_VERSION_STRING
+VALUE "FileVersion", CLINICBASELINE_VERSION_STRING
 
-VALUE "InternalName", "CSCsecure.exe"
-VALUE "LegalCopyright", "Copyright (C) 2026 Markvayson"
-VALUE "OriginalFilename", "CSCsecure.exe"
-VALUE "ProductName", "CSCsecure"
+VALUE "InternalName", "ClinicBaseline.exe"
+VALUE "LegalCopyright", "Copyright (C) 2026 Mark Christian Vayson"
+VALUE "OriginalFilename", "ClinicBaseline.exe"
+VALUE "ProductName", "ClinicBaseline"
 
 // Use the stringified macro here as well
-VALUE "ProductVersion", CSC_VERSION_STRING
+VALUE "ProductVersion", CLINICBASELINE_VERSION_STRING
 END
 END
 BLOCK "VarFileInfo"

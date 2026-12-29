@@ -1,7 +1,0 @@
-<Solution>
-  <Configurations>
-    <Platform Name="x64" />
-    <Platform Name="x86" />
-  </Configurations>
-  <Project Path="CSCSecure/CSCSecure.vcxproj" Id="230a0143-8e54-4044-a5ab-4a5779fa7337" />
-</Solution>

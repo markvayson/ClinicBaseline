@@ -1,4 +1,4 @@
-#ifndef WIN32_LEAN_AND_MEAN
+﻿#ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
 #include <windows.h>
@@ -653,7 +653,7 @@ void ShowEventLogManagerDialog(HWND hParent) {
         WNDCLASSA wc = {};
         wc.lpfnWndProc = DlgProc;
         wc.hInstance = hInst;
-        wc.lpszClassName = "CSCsecureEventLogManager";
+        wc.lpszClassName = "ClinicBaselineEventLogManager";
         wc.hbrBackground = g_hBrushBg;
         wc.hCursor = LoadCursor(NULL, IDC_ARROW);
         RegisterClassA(&wc);
@@ -667,7 +667,7 @@ void ShowEventLogManagerDialog(HWND hParent) {
     int x = rcParent.left + ((rcParent.right - rcParent.left) - w) / 2;
     int y = rcParent.top + ((rcParent.bottom - rcParent.top) - h) / 2;
 
-    HWND hwnd = CreateWindowExA(WS_EX_DLGMODALFRAME | WS_EX_TOPMOST, "CSCsecureEventLogManager",
+    HWND hwnd = CreateWindowExA(WS_EX_DLGMODALFRAME | WS_EX_TOPMOST, "ClinicBaselineEventLogManager",
         "Event Log Setup", WS_POPUP | WS_CAPTION | WS_SYSMENU,
         x, y, w, h, hParent, NULL, hInst, st);
 
@@ -686,3 +686,4 @@ void ShowEventLogManagerDialog(HWND hParent) {
     }
     delete st;
 }
+

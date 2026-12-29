@@ -1,4 +1,4 @@
-#ifndef WIN32_LEAN_AND_MEAN
+﻿#ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
 #include <windows.h>
@@ -378,12 +378,12 @@ std::vector<std::wstring> PromptSelectDrives(HWND hParent, HFONT hUiFont, HFONT 
     static bool reg = false;
     HINSTANCE hInst = GetModuleHandleA(NULL);
     if (!reg) {
-        WNDCLASSA wc = {}; wc.lpfnWndProc = DrivePickerProc; wc.hInstance = hInst; wc.lpszClassName = "CSCsecureDrivePicker"; wc.hbrBackground = g_hBrushBg; wc.hCursor = LoadCursor(NULL, IDC_ARROW);
+        WNDCLASSA wc = {}; wc.lpfnWndProc = DrivePickerProc; wc.hInstance = hInst; wc.lpszClassName = "ClinicBaselineDrivePicker"; wc.hbrBackground = g_hBrushBg; wc.hCursor = LoadCursor(NULL, IDC_ARROW);
         RegisterClassA(&wc); reg = true;
     }
     RECT rp = {0,0,800,600}; if (hParent) GetWindowRect(hParent, &rp);
     int w=560,h=320; int x = rp.left + ((rp.right-rp.left)-w)/2; int y = rp.top + ((rp.bottom-rp.top)-h)/2;
-    HWND hwnd = CreateWindowExA(WS_EX_DLGMODALFRAME | WS_EX_TOPMOST, "CSCsecureDrivePicker", "Select Drives", WS_POPUP | WS_CAPTION | WS_SYSMENU, x,y,w,h, hParent, NULL, hInst, &st);
+    HWND hwnd = CreateWindowExA(WS_EX_DLGMODALFRAME | WS_EX_TOPMOST, "ClinicBaselineDrivePicker", "Select Drives", WS_POPUP | WS_CAPTION | WS_SYSMENU, x,y,w,h, hParent, NULL, hInst, &st);
     if (!hwnd) return {};
     SetWindowTextA(hwnd, "Select Drives");
     if (hParent) EnableWindow(hParent, FALSE);
@@ -741,7 +741,7 @@ void ShowLargeFileScannerDialog(HWND hParent) {
         WNDCLASSA wc = {};
         wc.lpfnWndProc = DlgProc;
         wc.hInstance = hInst;
-        wc.lpszClassName = "CSCsecureLargeFileScanner";
+        wc.lpszClassName = "ClinicBaselineLargeFileScanner";
         wc.hbrBackground = g_hBrushBg;
         wc.hCursor = LoadCursor(NULL, IDC_ARROW);
         RegisterClassA(&wc);
@@ -756,7 +756,7 @@ void ShowLargeFileScannerDialog(HWND hParent) {
     int x = rcParent.left + ((rcParent.right - rcParent.left) - w) / 2;
     int y = rcParent.top + ((rcParent.bottom - rcParent.top) - h) / 2;
 
-    HWND hwnd = CreateWindowExA(WS_EX_DLGMODALFRAME | WS_EX_TOPMOST, "CSCsecureLargeFileScanner",
+    HWND hwnd = CreateWindowExA(WS_EX_DLGMODALFRAME | WS_EX_TOPMOST, "ClinicBaselineLargeFileScanner",
         "Large Files", WS_POPUP | WS_CAPTION | WS_SYSMENU,
         x, y, w, h, hParent, NULL, hInst, st);
     if (!hwnd) { delete st; return; }
@@ -776,3 +776,4 @@ void ShowLargeFileScannerDialog(HWND hParent) {
     }
     delete st;
 }
+

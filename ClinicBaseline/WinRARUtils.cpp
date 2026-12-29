@@ -1,5 +1,5 @@
-#include "WinRARUtils.h"
-#include "CSCsecure.h"
+﻿#include "WinRARUtils.h"
+#include "ClinicBaseline.h"
 #include <wininet.h>
 #include <urlmon.h>
 #include <shellapi.h>
@@ -217,6 +217,7 @@ void InstallLatestWinRAR() {
         }
     }
 }
+
 
 
 

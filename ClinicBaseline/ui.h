@@ -1,9 +1,9 @@
-#pragma once
+﻿#pragma once
 
 #include <windows.h>
 #include <string>
 #include <vector>
-#include "CSCsecure.h"
+#include "ClinicBaseline.h"
 
 extern std::string g_appProductName;
 extern std::string g_appVersion;

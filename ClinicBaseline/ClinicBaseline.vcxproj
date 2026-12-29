@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -22,9 +22,9 @@
     <VCProjectVersion>18.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
     <ProjectGuid>{230a0143-8e54-4044-a5ab-4a5779fa7337}</ProjectGuid>
-    <RootNamespace>CSCSecure</RootNamespace>
+    <RootNamespace>ClinicBaseline</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
-    <ProjectName>CSCsecure</ProjectName>
+    <ProjectName>ClinicBaseline</ProjectName>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
@@ -165,7 +165,7 @@
     <ClInclude Include="BrowserAccount.h" />
     <ClInclude Include="BrowserPassword.h" />
     <ClInclude Include="ConfirmDialog.h" />
-    <ClInclude Include="CSCsecure.h" />
+    <ClInclude Include="ClinicBaseline.h" />
     <ClInclude Include="DismApi.h" />
     <ClInclude Include="framework.h" />
     <ClInclude Include="IISCrypto.h" />
@@ -201,7 +201,7 @@
     <ClCompile Include="BrowserAccount.cpp" />
     <ClCompile Include="BrowserPassword.cpp" />
     <ClCompile Include="ConfirmDialog.cpp" />
-    <ClCompile Include="CSCsecure.cpp" />
+    <ClCompile Include="ClinicBaseline.cpp" />
     <ClCompile Include="IISCrypto.cpp" />
     <ClCompile Include="WindowsVersion.cpp" />
     <ClCompile Include="Inventory.cpp" />
@@ -226,14 +226,13 @@
     <ClCompile Include="EventLogManager.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ResourceCompile Include="CSCsecure.rc" />
+    <ResourceCompile Include="ClinicBaseline.rc" />
   </ItemGroup>
   <ItemGroup>
-    <Image Include="D:\IT\Comtech Logo.ico" />
+    <Image Include="..\assets\ClinicBaseLine.ico" />
   </ItemGroup>
   <ItemGroup>
     <None Include="CustomHardening.ictpl" />
-    <None Include="D:\IT\IISCryptoCli.exe" />
     <None Include="IISCryptoCli.exe" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

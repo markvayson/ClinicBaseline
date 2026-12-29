@@ -1,4 +1,4 @@
-name: Build and Release CSCsecure
+﻿name: Build and Release ClinicBaseline
 
 on:
   push:
@@ -20,12 +20,11 @@ jobs:
       uses: microsoft/setup-msbuild@v3
         
     - name: Build the Project
-      # Uses .slnx matching your GitHub repository
-      run: msbuild CSCsecure.slnx /p:Configuration=Release /p:Platform=x64
+      run: msbuild ClinicBaseline.slnx /p:Configuration=Release /p:Platform=x64
       
     - name: Create Release and Upload EXE
       uses: softprops/action-gh-release@v2
       with:
-        files: x64/Release/CSCsecure.exe
+        files: x64/Release/ClinicBaseline.exe
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

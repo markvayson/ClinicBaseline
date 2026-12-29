@@ -1,16 +1,16 @@
-//{{NO_DEPENDENCIES}}
+﻿//{{NO_DEPENDENCIES}}
 // Microsoft Visual C++ generated include file.
-// Used by CSCsecure.rc
+// Used by ClinicBaseline.rc
 //
 #define IDC_MYICON                      2
-#define IDD_COMTECHTOOLS_DIALOG         102
+#define IDD_CLINICBASELINE_DIALOG       102
 #define IDS_APP_TITLE                   103
 #define IDD_ABOUTBOX                    103
 #define IDM_ABOUT                       104
 #define IDM_EXIT                        105
-#define IDI_COMTECHTOOLS                107
+#define IDI_CLINICBASELINE              107
 #define IDI_SMALL                       108
-#define IDC_COMTECHTOOLS                109
+#define IDC_CLINICBASELINE              109
 #define IDR_MAINFRAME                   128
 #define IDI_ICON1                       129
 #define IDR_RCDATA1                     132

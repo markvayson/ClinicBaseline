@@ -1,12 +1,12 @@
-#pragma once
+﻿#pragma once
 #include <string>
 
 extern std::string g_appProductName;
 extern std::string g_appVersion;
 
 // 1. Define your version numbers here
-#define CSC_VERSION_MAJOR 6
-#define CSC_VERSION_MINOR 5
+#define CLINICBASELINE_VERSION_MAJOR 6
+#define CLINICBASELINE_VERSION_MINOR 5
 
 // 2. Helper macros to convert the numeric values into a string
 #define STRINGIZE_NX(A) #A
@@ -14,6 +14,4 @@ extern std::string g_appVersion;
 
 #define MAKE_VERSION_STRING(a, b) STRINGIZE(a) "." STRINGIZE(b)
 
-#define CSC_VERSION_STRING MAKE_VERSION_STRING(CSC_VERSION_MAJOR, CSC_VERSION_MINOR)
-
-
+#define CLINICBASELINE_VERSION_STRING MAKE_VERSION_STRING(CLINICBASELINE_VERSION_MAJOR, CLINICBASELINE_VERSION_MINOR)
